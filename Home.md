@@ -19,7 +19,7 @@ when working with a
 The following diagram demonstrates how the key components of this project
 interact to parse, validate and format a document captured in a `*.basm` file:
 
-![Instruction Reformatting](https://raw.githubusercontent.com/wiki/bali-nebula/go-assembly-language/docs/images/InstructionReformatting.jpg)
+![Instruction Reformatting](https://raw.githubusercontent.com/wiki/bali-nebula/go-assembly-language/docs/images/AssemblyReformatting.jpg)
 
 ### Getting Started
 Once you have defined a document in a `Instructions.basm` file, this project can be
