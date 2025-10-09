@@ -106,7 +106,7 @@ An action defines what an instruction does.
 >         Send
 
 ## Note Instructions
-The note instruction provides context about the instructions that follow it.
+The note instruction provides information about the instructions that follow it.
 >     $Note: "NOTE" comment
 >     
 >     $comment: "--" ~[CONTROL]*
@@ -215,7 +215,8 @@ PULL HANDLER
 ```
 
 ## Load Instructions
-The load instruction causes a component referenced by a symbol to be retrieved
+The load instruction causes the component located in the BVM environment at a
+location specified by the value of the variable behind a symbol to be retrieved
 from the BVM environment and loaded onto the component stack.
 >     $Load: "LOAD" Component symbol
 >     
@@ -227,8 +228,8 @@ from the BVM environment and loaded onto the component stack.
 
 Here are examples of each load instruction.
 ```
-LOAD DRAFT $name
-LOAD DOCUMENT $citation
+LOAD DRAFT $citation
+LOAD DOCUMENT $name
 LOAD MESSAGE $bag
 LOAD VARIABLE $index
 ```
@@ -238,7 +239,8 @@ available messages currently in that bag.
 
 ## Save Instructions
 The save instruction causes the component that is on top of the component stack
-to be saved in the BVM environment and referenced by a symbol.
+to be saved in the BVM environment at a location specified by the value of the
+variable behind a symbol.
 >     $Save: "SAVE" Component symbol
 >     
 >     $Component:
@@ -249,17 +251,15 @@ to be saved in the BVM environment and referenced by a symbol.
 
 Here are examples of each save instruction.
 ```
-SAVE DRAFT $name
-SAVE DOCUMENT $citation
+SAVE DRAFT $citation
+SAVE DOCUMENT $name
 SAVE MESSAGE $bag
 SAVE VARIABLE $list
 ```
 
-⚠️  When saving a new contract the document that is on the top of the component
-stack is digitally notarized turning it into a contract.
-
 ## Drop Instructions
-The drop instruction causes a component referenced by a symbol to be dropped
+The drop instruction causes the component located in the BVM environment at a
+location specified by the value of the variable behind a symbol to be dropped
 from the BVM environment.
 >     $Drop: "DROP" Component symbol
 >     
@@ -271,19 +271,18 @@ from the BVM environment.
 
 Here are examples of each drop instruction.
 ```
-DROP DRAFT $name
-DROP DOCUMENT $citation
-DROP MESSAGE $message
-DROP VARIABLE $draft
+DROP DRAFT $citation
+DROP DOCUMENT $name
+DROP MESSAGE $bag
+DROP VARIABLE $target
 ```
 
-⚠️  Note, in the case of dropping a message from a global message bag, the name
-of the bag is not specified since it is always one of the attributes of the
-message itself.
+⚠️  Note, in the case of dropping a message from a global message bag, the
+message to be dropped is on top of the component stack.
 
 ## Call Instructions
 The call instruction causes an intrinsic function to be executed by the BVM
-using 0..3 components from the component stack as arguments.  The result of the
+using 0..3 arguments taken from the component stack.  The result of the
 function call replaces the arguments on top of the component stack.
 >     $Call: "CALL" symbol Cardinality?
 >     
@@ -299,15 +298,12 @@ CALL $sum WITH 2 ARGUMENTS
 CALL $setValue WITH 3 ARGUMENTS
 ```
 
-⚠️  Note, the symbol must reference an instrinsic function.
+⚠️  Note, the symbol must be the name of one of the instrinsic functions.
 
 ## Send Instructions
-The send instruction causes the BVM to create a new task context for a message
-with optional arguments to be sent to a target component.  The new context is
-either added to the top of the context stack if the target component is
-currently on the component stack; or it is placed in the task bag to be handled
-by a separate task if the target component is a document referenced by a
-citation that is on top of the component stack.
+The send instruction causes the BVM to send a message with optional context to
+the component on the component stack, or to a document in the BVM environment
+at a location specified by the document citation on the component stack.
 >     $Send: "SEND" symbol "TO" Destination Context?
 >     
 >     $Destination:
@@ -324,4 +320,6 @@ SEND $getKeys TO DOCUMENT
 SEND $setAttribute TO DOCUMENT WITH ARGUMENTS
 ```
 
-⚠️  A message that is sent to a document is processed asynchronously.
+⚠️  If the message is sent to a component it is sent synchronously, otherwise,
+it is placed in a message bag and sent asynchronously.
+
