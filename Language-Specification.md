@@ -220,17 +220,17 @@ from the BVM environment and loaded onto the component stack.
 >     $Load: "LOAD" Component symbol
 >     
 >     $Component:
->         "VARIABLE"
+>         "DRAFT"
 >         "DOCUMENT"
->         "CONTRACT"
 >         "MESSAGE"
+>         "VARIABLE"
 
 Here are examples of each load instruction.
 ```
-LOAD VARIABLE $index
+LOAD DRAFT $name
 LOAD DOCUMENT $citation
-LOAD CONTRACT $name
 LOAD MESSAGE $bag
+LOAD VARIABLE $index
 ```
 
 ⚠️  When loading a message from a bag the message is randomly selected from the
@@ -242,17 +242,17 @@ to be saved in the BVM environment and referenced by a symbol.
 >     $Save: "SAVE" Component symbol
 >     
 >     $Component:
->         "VARIABLE"
+>         "DRAFT"
 >         "DOCUMENT"
->         "CONTRACT"
 >         "MESSAGE"
+>         "VARIABLE"
 
 Here are examples of each save instruction.
 ```
-SAVE VARIABLE $list
+SAVE DRAFT $name
 SAVE DOCUMENT $citation
-SAVE CONTRACT $name
 SAVE MESSAGE $bag
+SAVE VARIABLE $list
 ```
 
 ⚠️  When saving a new contract the document that is on the top of the component
@@ -264,17 +264,17 @@ from the BVM environment.
 >     $Drop: "DROP" Component symbol
 >     
 >     $Component:
->         "VARIABLE"
+>         "DRAFT"
 >         "DOCUMENT"
->         "CONTRACT"
 >         "MESSAGE"
+>         "VARIABLE"
 
 Here are examples of each drop instruction.
 ```
-DROP VARIABLE $draft
+DROP DRAFT $name
 DROP DOCUMENT $citation
-DROP CONTRACT $name
 DROP MESSAGE $message
+DROP VARIABLE $draft
 ```
 
 ⚠️  Note, in the case of dropping a message from a global message bag, the name
@@ -308,13 +308,13 @@ either added to the top of the context stack if the target component is
 currently on the component stack; or it is placed in the task bag to be handled
 by a separate task if the target component is a document referenced by a
 citation that is on top of the component stack.
->     $Send: "SEND" symbol "TO" Destination Parameterized?
+>     $Send: "SEND" symbol "TO" Destination Context?
 >     
 >     $Destination:
 >         "COMPONENT"
 >         "DOCUMENT"
 >     
->     $Parameterized: "WITH ARGUMENTS"
+>     $Context: "WITH ARGUMENTS"
 
 Here are examples of each call instruction.
 ```
