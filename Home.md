@@ -1,9 +1,9 @@
 <img src="https://craterdog.com/images/CraterDog.png" width="30%">
 
 ### Overview
-This `github` project defines a formal and informal language specification for
-Bali Assembly Language™.  Bali assembly code is made up of instructions that run
-on the Bali Virtual Machine™ once they have been assembled into bytecode.
+This `github` project defines formal and informal language specifications for
+Bali Assembly Language™ (Basm).  Bali assembly code is made up of instructions
+that can be assembled into bytecode that runs on the Bali Virtual Machine™ (BVM).
 
 From a non-programming perspective, this wiki provides a detailed [language
 specification](Language-Specification) with examples of Bali assembly code.
