@@ -39,28 +39,18 @@ There are only a few notational conventions to be aware of when reading this
 document.
 
 All rule definitions and token regular expressions for the language grammar will
-be shown using _Crater Dog Syntax Notation™_ (aka "CDSN") in quoted blocks with
-a vertical line to the left of it like this:
+be shown using
+[Crater Dog Syntax Notation™](https://github.com/craterdog/go-syntax-notation/wiki)
+(CDSN) in quoted blocks with a vertical line to the left of it like this:
 >     $Assembly: Instruction+
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
- * `lowercase` - References a token expression definition.
- * `ALLCAPS` - References an expression fragment definition.
+ * `lowercase` - References a token expression pattern.
+ * `ALLCAPS` - References an intrinsic expression or fragment expression pattern.
 
-Also, the following expression fragments are intrinsic to CDSN:
- * `ANY` - Represents any unicode character except end-of-line.
- * `EOL` - Represents an end-of-line character.
- * `CONTROL` - Represents any control character.
- * `DIGIT` - Represents any unicode digit.
- * `LOWER` - Represents any unicode lowercase character.
- * `UPPER` - Represents any unicode uppercase character.
-
-For a full description of CDSN click
-[here](https://github.com/craterdog/go-syntax-notation/blob/main/v7/syntax.cdsn).
-
-All example components are either shown inline like `NOOP`, or as a sequence
-of instructions like this:
+All examples are either shown inline like `SKIP`, or as a sequence of
+instructions like this:
 ```
 1.1.ConditionClause:
 PUSH ARGUMENT $list
@@ -97,7 +87,7 @@ represented by the instructions following the prefix.  For example:
 ```
 4.WithStatement:
 LOAD VARIABLE $list
-SEND $iterator TO COMPONENT
+SEND $iterator TO COMPONENT WITH ARGUMENTS
 SAVE VARIABLE $iterator-2
 ```
 
@@ -154,25 +144,25 @@ SKIP
 The jump instruction moves the program counter for the BVM to another
 instruction based on an offset from the next instruction.  An optional condition
 may be checked to determine whether or not the jump should occur.
->     $Jump: "JUMP" "TO" label Conditionally?
+>     $Jump: "JUMP TO" label Conditionally?
 >     
 >     $Conditionally: "ON" Condition
 >     
 >     $Condition:
->         "EMPTY"
 >         "NONE"
 >         "FALSE"
+>         "EMPTY"
 
 Here are examples of each jump instruction.
 ```
 JUMP TO 2.1.ConditionClause
-JUMP TO 3.2.ConditionRepeat ON EMPTY
-JUMP TO 4.3.IfStatement ON NONE
-JUMP TO 5.2.RepeatStatementDone ON FALSE
+JUMP TO 3.2.IfStatement ON NONE
+JUMP TO 4.2.RepeatStatementDone ON FALSE
+JUMP TO 5.2.ConditionRepeat ON EMPTY
 ```
 
 ⚠️  Note that a skip instruction is really just a jump instruction with a zero
-jump offset causing it to go to the next instruction.
+jump offset causing it to go to the next instruction no matter what.
 
 ## Push Instructions
 The push instruction causes a component (or an exception handler address) to be
@@ -180,25 +170,25 @@ pushed onto the component (or the exception handler) stack.
 >     $Push: "PUSH" Source
 >     
 >     $Source:
->         Handler
 >         Literal
 >         Constant
 >         Argument
->     
->     $Handler: "HANDLER" label
+>         Handler
 >     
 >     $Literal: "LITERAL" quoted
 >     
 >     $Constant: "CONSTANT" symbol
 >     
 >     $Argument: "ARGUMENT" symbol
+>     
+>     $Handler: "HANDLER" label
 
 Here are examples of each push instruction.
 ```
-PUSH HANDLER 1.2.HandleException
 PUSH LITERAL `true`
 PUSH CONSTANT $pi
 PUSH ARGUMENT $target
+PUSH HANDLER 1.2.HandleException
 ```
 
 ⚠️  The handler stack maintains the addresses of exception handlers to be tried
@@ -207,25 +197,22 @@ in the event an exception is thrown.
 ## Pull Instructions
 The pull instruction causes the component (or the exception handler address)
 that is currently on top of the component (or the exception handler) stack to be
-pulled off and potentially used for a specific purpose.
+pulled off and discarded.
 >     $Pull: "PULL" Value
 >     
 >     $Value:
->         "HANDLER"
 >         "COMPONENT"
 >         "RESULT"
 >         "EXCEPTION"
+>         "HANDLER"
 
 Here are examples of each pull instruction.
 ```
-PULL HANDLER
 PULL COMPONENT
 PULL RESULT
 PULL EXCEPTION
+PULL HANDLER
 ```
-
-⚠️  When pulling a component off the component stack the component is simply
-discarded.
 
 ## Load Instructions
 The load instruction causes a component referenced by a symbol to be retrieved
@@ -327,7 +314,7 @@ citation that is on top of the component stack.
 >         "COMPONENT"
 >         "DOCUMENT"
 >     
->     $Parameterized: "WITH" "ARGUMENTS"
+>     $Parameterized: "WITH ARGUMENTS"
 
 Here are examples of each call instruction.
 ```
