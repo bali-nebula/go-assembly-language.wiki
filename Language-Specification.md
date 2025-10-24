@@ -107,18 +107,18 @@ An action defines what an instruction does.
 
 ## Note Instructions
 The note instruction provides information about the instructions that follow it.
->     $Note: "NOTE" comment
+>     $Note: "NOTE" description
 >     
->     $comment: "--" ~[CONTROL]*
+>     $description: "! " ~[CONTROL]*
 
 Here is an example showing some note instructions.
 ```
-NOTE --Place the recipient and the index of its attribute on the stack.
+NOTE ! Place the recipient and the index of its attribute on the stack.
 PUSH ARGUMENT $target
 PUSH LITERAL `$steps`
-NOTE --Place an empty list on the stack.
+NOTE ! Place an empty list on the stack.
 CALL $list
-NOTE --Assign the result as the value of the attribute.
+NOTE ! Assign the result as the value of the attribute.
 CALL $setAttribute WITH 3 ARGUMENTS
 PULL COMPONENT
 ```
