@@ -15,7 +15,7 @@ specification](Language-Specification) with examples of Bali assembly code.
 
 From a programming perspective, this project provides the tools needed when
 working with a
-[formal language specification](https://github.com/bali-nebula/go-assembly-language/blob/main/v3/syntax.cdsn):
+[formal language syntax](https://github.com/bali-nebula/go-assembly-language/blob/main/v3/syntax.cdsn):
  * abstract syntax trees
  * visitor pattern
  * parser
