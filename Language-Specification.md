@@ -301,16 +301,14 @@ CALL $setValue WITH 3 ARGUMENTS
 ⚠️  Note, the symbol must be the name of one of the instrinsic functions.
 
 ## Send Instructions
-The send instruction causes the BVM to send a message with optional context to
+The send instruction causes the BVM to send a message with optional arguments to
 the component on the component stack, or to a document in the BVM environment
 at a location specified by the document citation on the component stack.
->     $Send: "SEND" symbol "TO" Destination Context?
+>     $Send: "SEND" symbol "TO" Destination "WITH ARGUMENTS"?
 >     
 >     $Destination:
 >         "COMPONENT"
 >         "DOCUMENT"
->     
->     $Context: "WITH ARGUMENTS"
 
 Here are examples of each call instruction.
 ```
