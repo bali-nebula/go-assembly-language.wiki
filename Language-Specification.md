@@ -1,18 +1,18 @@
 [<img src="https://craterdog.com/images/CraterDog.png" width="30%">](https://craterdog.com)
 
 ## Overview
-Bali Assembly Language™ defines the Bali assembly instruction set that, when
+Bali Assembly Language™ defines the assembly instruction set that, when
 assembled into bytecode, runs on the Bali Virtual Machine™ (BVM).  It is a
 simple set of 10 instruction types which can be understood without requiring
 a detailed understanding of computer architectures.
 
 ### Contents
 This language specification is organized top-down starting with the definition
-of assembly code and working through the instruction types.  Each section
+a compiled method and working through the instruction types.  Each section
 provides a formal definition of the syntax rules for each instruction type as
 well as an informal description of the instruction type along with some simple
 examples.
- * [Assembly Code](#assembly-code)
+ * [Compiled Methods](#compiled-methods)
  * [Note Instructions](#note-instructions)
  * [Skip Instructions](#skip-instructions)
  * [Jump Instructions](#jump-instructions)
@@ -42,7 +42,7 @@ All rule definitions and token regular expressions for the language grammar will
 be shown using
 [Crater Dog Syntax Notation™](https://github.com/craterdog/go-syntax-notation/wiki)
 (CDSN) in quoted blocks with a vertical line to the left of it like this:
->     $Assembly: Instruction+
+>     $Method: Instruction+
 
 There are three types of definitions to be aware of:
  * `MixedCase` - References a rule definition.
@@ -60,9 +60,10 @@ JUMP TO 1.IfStatementDone ON EMPTY
 And lastly, throughout this document we use the ⚠️  symbol to highlight important
 concepts.
 
-## Assembly Code
-Bali assembly code is made up of a sequence of instructions.
->     $Assembly: Instruction+
+## Compiled Methods
+A method defined using Bali Document Notation™ is compiled into a sequence of
+virtual machine instructions.
+>     $Method: Instruction+
 >     
 >     $Instruction: Prefix? Action
 
@@ -116,8 +117,10 @@ Here is an example showing some note instructions.
 NOTE ! Place the recipient and the index of its attribute on the stack.
 PUSH ARGUMENT $target
 PUSH LITERAL `$steps`
+
 NOTE ! Place an empty list on the stack.
 CALL $list
+
 NOTE ! Assign the result as the value of the attribute.
 CALL $setAttribute WITH 3 ARGUMENTS
 PULL COMPONENT
@@ -144,21 +147,19 @@ SKIP
 The jump instruction moves the program counter for the BVM to another
 instruction based on an offset from the next instruction.  An optional condition
 may be checked to determine whether or not the jump should occur.
->     $Jump: "JUMP TO" label Conditionally?
->     
->     $Conditionally: "ON" Condition
+>     $Jump: "JUMP TO" label Condition?
 >     
 >     $Condition:
->         "NONE"
->         "FALSE"
->         "EMPTY"
+>         "ON EMPTY"
+>         "ON NONE"
+>         "ON FALSE"
 
 Here are examples of each jump instruction.
 ```
 JUMP TO 2.1.ConditionClause
-JUMP TO 3.2.IfStatement ON NONE
-JUMP TO 4.2.RepeatStatementDone ON FALSE
-JUMP TO 5.2.ConditionRepeat ON EMPTY
+JUMP TO 3.2.IfStatement ON EMPTY
+JUMP TO 4.2.RepeatStatementDone ON NONE
+JUMP TO 5.2.ConditionRepeat ON FALSE
 ```
 
 ⚠️  Note that a skip instruction is really just a jump instruction with a zero
@@ -221,17 +222,17 @@ from the BVM environment and loaded onto the component stack.
 >     $Load: "LOAD" Component symbol
 >     
 >     $Component:
+>         "VARIABLE"
 >         "DRAFT"
 >         "DOCUMENT"
 >         "MESSAGE"
->         "VARIABLE"
 
 Here are examples of each load instruction.
 ```
+LOAD VARIABLE $index
 LOAD DRAFT $citation
 LOAD DOCUMENT $name
 LOAD MESSAGE $bag
-LOAD VARIABLE $index
 ```
 
 ⚠️  When loading a message from a bag the message is randomly selected from the
@@ -244,17 +245,17 @@ variable behind a symbol.
 >     $Save: "SAVE" Component symbol
 >     
 >     $Component:
+>         "VARIABLE"
 >         "DRAFT"
 >         "DOCUMENT"
 >         "MESSAGE"
->         "VARIABLE"
 
 Here are examples of each save instruction.
 ```
+SAVE VARIABLE $list
 SAVE DRAFT $citation
 SAVE DOCUMENT $name
 SAVE MESSAGE $bag
-SAVE VARIABLE $list
 ```
 
 ## Drop Instructions
@@ -264,17 +265,17 @@ from the BVM environment.
 >     $Drop: "DROP" Component symbol
 >     
 >     $Component:
+>         "VARIABLE"
 >         "DRAFT"
 >         "DOCUMENT"
 >         "MESSAGE"
->         "VARIABLE"
 
 Here are examples of each drop instruction.
 ```
+DROP VARIABLE $target
 DROP DRAFT $citation
 DROP DOCUMENT $name
 DROP MESSAGE $bag
-DROP VARIABLE $target
 ```
 
 ⚠️  Note, in the case of dropping a message from a global message bag, the
@@ -282,18 +283,19 @@ message to be dropped is on top of the component stack.
 
 ## Call Instructions
 The call instruction causes an intrinsic function to be executed by the BVM
-using 0..3 arguments taken from the component stack.  The result of the
+using [0..3] arguments taken from the component stack.  The result of the
 function call replaces the arguments on top of the component stack.
->     $Call: "CALL" symbol Cardinality?
+>     $Call: "CALL" symbol Context?
 >     
->     $Cardinality: "WITH" count "ARGUMENTS"
->     
->     $count: ['1'..'3']
+>     $Context:
+>         "WITH 1 ARGUMENT"
+>         "WITH 2 ARGUMENTS"
+>         "WITH 3 ARGUMENTS"
 
 Here are examples of each call instruction.
 ```
 CALL $now
-CALL $factorial WITH 1 ARGUMENTS
+CALL $factorial WITH 1 ARGUMENT
 CALL $sum WITH 2 ARGUMENTS
 CALL $setValue WITH 3 ARGUMENTS
 ```
@@ -304,11 +306,13 @@ CALL $setValue WITH 3 ARGUMENTS
 The send instruction causes the BVM to send a message with optional arguments to
 the component on the component stack, or to a document in the BVM environment
 at a location specified by the document citation on the component stack.
->     $Send: "SEND" symbol "TO" Destination "WITH ARGUMENTS"?
+>     $Send: "SEND" symbol "TO" Destination
 >     
 >     $Destination:
 >         "COMPONENT"
+>         "COMPONENT WITH ARGUMENTS"
 >         "DOCUMENT"
+>         "DOCUMENT WITH ARGUMENTS"
 
 Here are examples of each call instruction.
 ```

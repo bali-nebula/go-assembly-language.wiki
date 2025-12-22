@@ -2,10 +2,11 @@
 
 ### Overview
 This `github` project defines formal and informal language specifications for
-Bali Assembly Language™ (Basm).  Bali assembly code is made up of instructions
-that can be assembled into bytecode that runs on the Bali Virtual Machine™ (BVM).
+methods defined using Bali Assembly Language™ (Basm).  A method containing
+assembly code is made up of instructions that can be assembled into bytecode
+that then runs on the Bali Virtual Machine™ (BVM).
 
-⚠️  Note, since Bali assembly code is generated from a compiler and is itself
+⚠️  Note, since Bali assembly code is generated from a compiler and is directly
 assembled into bytecode, there is generally no need to be familiar with Bali
 Assembly Language™.  However, the assembly language does appear in a compiled
 type document and is useful when trying to debug higher level code.
